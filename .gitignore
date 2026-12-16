@@ -1,0 +1,17 @@
+# build output
+target/
+build/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# secrets and local config
+.env
+*.pem
+application-local.properties
+
+# OS / logs
+.DS_Store
+*.log
