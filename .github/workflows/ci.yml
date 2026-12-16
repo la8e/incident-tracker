@@ -28,9 +28,9 @@ jobs:
           - 5432:5432
         options: >-
           --health-cmd "pg_isready -U incident_app -d incident_tracker"
-          --health-intervals 5s
+          --health-interval 5s
           --health-timeout 3s
-          --health-retires 10
+          --health-retries 10
 
     steps:
       - uses: actions/checkout@v7
