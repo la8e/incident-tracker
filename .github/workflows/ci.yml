@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    run-on: ubuntu-latest
+    runs-on: ubuntu-latest
 
     env:
       POSTGRES_DB: incident_tracker
