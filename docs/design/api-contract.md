@@ -18,7 +18,8 @@
 | POST   | `/api/v1/users/{id}/deactivate`      | admin                                                       | none                                                                         | 200 + user DTO                            | 401, 403, 404, 409      | US-08        |
 | GET    | `/api/v1/audit-log`                  | admin                                                       | query `(entityType, entityId)?, actorId?, action?, from?, to?, page?, size?` | 200 + log                                 | 400, 401, 403           | US-10        |
 | POST   | `/api/v1/auth/login`                 | any                                                         | body `{email, password}`                                                     | 200 + {accessToken, tokenType, expiresIn} | 400, 401                | US-13        |
-- `/transitions` accepts: {IN_PROGRESS, RESOLVED, CLOSED} (IN_PROGRESS only from RESOLVED).
+- `/transitions`: accepts {IN_PROGRESS, RESOLVED, CLOSED} (IN_PROGRESS only from RESOLVED).
+`/transitions`: `closureReason` is required when `toStatus=CLOSED` for analyst/admin, omitted for reporter. Otherwise, 400.
 - Pagination: format `sort=createdAt,desc` (allowed fields: `createdAt`, `severity`). **default size** 10, **max** 100.
 - Audit-log params: `entityId` is only valid together with `entityType`
 ### Error response format:

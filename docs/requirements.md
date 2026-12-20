@@ -48,7 +48,7 @@ _Acceptance criteria_:
 - can change status from: IN_PROGRESS -> CLOSED, IN_PROGRESS -> RESOLVED, RESOLVED -> CLOSED, RESOLVED -> IN_PROGRESS.
 - Transitions not in the lifecycle table are rejected with an error; nothing changes.
 - CLOSED is terminal: no transition out, no edits, no new assignments
-- Closing requires a reason: FALSE_POSITIVE, WITHDRAWN, DUPLICATE, NO_IMPACT, FIXED
+- Closing requires a reason: reporters cannot choose one (WITHDRAWN is set automatically). analysts/admins choose from FALSE_POSITIVE, DUPLICATE, NO_IMPACT, FIXED. WITHDRAWN cannot be chosen manually
 - Every status change is recorded in the incident's status history
 
 **US-08**: As an admin, I want to Create/deactivate accounts so that I can on-board/off-board.
@@ -154,6 +154,7 @@ _Acceptance criteria_:
 - OPEN -> has no assignee
 - IN_PROGRESS or RESOLVED -> has an assignee
 - CLOSED -> has a closure reason
+- WITHDRAWN -> no assignee (withdrawal only happens while OPEN)
 
 ### Out of Scope
 - Email/Slack notifications
