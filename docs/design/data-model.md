@@ -6,9 +6,14 @@ COL: TYPE, NULLABILITY, CONSTRAINTS
 - _name_: VARCHAR(60), NOT NULL
 - _email_: VARCHAR(254), NOT NULL, UNIQUE
 - _password_hash_: VARCHAR(255), NOT NULL
-- _role_: VARCHAR(20), NOT NULL, CHECK (role IN ('REPORTER', 'ANALYST', 'ADMIN'))
+- _role_: VARCHAR(20), NOT NULL
 - _created_at_: TIMESTAMPTZ, NOT NULL, DEFAULT now()
 - _active_: BOOLEAN, NOT NULL, DEFAULT true
+
+##### Constraints
+```sql
+CONSTRAINT ck_users_role CHECK (role IN ('REPORTER', 'ANALYST', 'ADMIN'))
+```
 
 #### incidents:
 - _id_: BIGINT, NOT NULL, PK, GENERATED ALWAYS AS IDENTITY
@@ -16,11 +21,22 @@ COL: TYPE, NULLABILITY, CONSTRAINTS
 - _description_: VARCHAR(5000), NOT NULL
 - _created_at_: TIMESTAMPTZ, NOT NULL, DEFAULT now()
 - _updated_at_: TIMESTAMPTZ, NOT NULL, DEFAULT now()
-- _severity_: VARCHAR(20), NOT NULL, CHECK( severity IN ('INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'))
+- _severity_: VARCHAR(20), NOT NULL
 - _reporter_id_: BIGINT, NOT NULL, FK -> users.id,
 - _assignee_id_: BIGINT, NULL, FK -> users.id
-- _status_: VARCHAR(20), NOT NULL, DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'))
-- _closure_reason_: VARCHAR(20), NULL, CHECK (closure_reason IN ('FIXED', 'DUPLICATE', 'NO_IMPACT', 'WITHDRAWN', 'FALSE_POSITIVE'))
+- _status_: VARCHAR(20), NOT NULL, DEFAULT 'OPEN'
+- _closure_reason_: VARCHAR(20), NULL
+
+##### Constraints
+```sql
+CONSTRAINT ck_incidents_severity CHECK (severity IN ('INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL')),
+CONSTRAINT ck_incidents_status CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED')),
+CONSTRAINT ck_incidents_closure_reason CHECK (closure_reason IN ('FIXED', 'DUPLICATE', 'NO_IMPACT', 'WITHDRAWN', 'FALSE_POSITIVE')),
+CONSTRAINT ck_incidents_closed_has_reason CHECK ((status = 'CLOSED') = (closure_reason IS NOT NULL)),
+CONSTRAINT ck_incidents_withdrawn_unassigned CHECK (closure_reason <> 'WITHDRAWN' OR assignee_id IS NULL),
+CONSTRAINT ck_incidents_open_unassigned CHECK (status <> 'OPEN' OR assignee_id IS NULL),
+CONSTRAINT ck_incidents_working_has_assignee CHECK (status NOT IN ('IN_PROGRESS', 'RESOLVED') OR assignee_id IS NOT NULL)
+```
 
 #### comments:
 - _id_: BIGINT, NOT NULL, PK, GENERATED ALWAYS AS IDENTITY
@@ -32,34 +48,39 @@ COL: TYPE, NULLABILITY, CONSTRAINTS
 #### audit_log:
 - _id_: BIGINT, NOT NULL, PK, GENERATED ALWAYS AS IDENTITY
 - _actor_id_: BIGINT, NULL, FK -> users.id
-- _action_: VARCHAR(30), NOT NULL, CHECK (action IN ('INCIDENT_CREATED', 'INCIDENT_UPDATED', 'SEVERITY_CHANGED', 'STATUS_CHANGED', 'ASSIGNEE_CHANGED', 'COMMENT_ADDED', 'USER_CREATED', 'USER_DEACTIVATED', 'ROLE_CHANGED'))
-- _entity_type_: VARCHAR(20), NOT NULL, CHECK (entity_type IN ('USER', 'INCIDENT', 'COMMENT'))
+- _action_: VARCHAR(30), NOT NULL
+- _entity_type_: VARCHAR(20), NOT NULL
 - _entity_id_: BIGINT, NOT NULL
 - _old_value_: JSONB, NULL
 - _new_value_: JSONB, NOT NULL
 - _occurred_at_: TIMESTAMPTZ, NOT NULL, DEFAULT now()
 
+##### Constraints
+```sql
+CONSTRAINT ck_audit_log_action CHECK (action IN (
+'INCIDENT_CREATED', 'INCIDENT_UPDATED', 'SEVERITY_CHANGED', 'STATUS_CHANGED', 'ASSIGNEE_CHANGED', 'COMMENT_ADDED', 'USER_CREATED', 'USER_DEACTIVATED', 'ROLE_CHANGED')),
+CONSTRAINT ck_audit_log_entity_type CHECK (entity_type IN ('USER', 'INCIDENT', 'COMMENT'))
+```
+
 #### status_history:
 - _id_: BIGINT, NOT NULL, PK, GENERATED ALWAYS AS IDENTITY
 - _incident_id_: BIGINT, NOT NULL, FK -> incidents.id
-- _from_status_: VARCHAR(20), NULL, CHECK (from_status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'))
-- _to_status_: VARCHAR(20), NOT NULL, CHECK (to_status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'))
+- _from_status_: VARCHAR(20), NULL
+- _to_status_: VARCHAR(20), NOT NULL
 - _changed_by_id_: BIGINT, NULL, FK -> users.id
 - _changed_at_: TIMESTAMPTZ, NOT NULL, DEFAULT now()
+
+##### Constraints
+```sql
+CONSTRAINT ck_status_history_from_status CHECK (from_status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED')),
+CONSTRAINT ck_status_history_to_status CHECK (to_status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'))
+```
 
 ### indexes
 ```sql
 incidents(reporter_id), incidents(assignee_id), incidents(status, severity)
 comments(incident_id), status_history(incident_id)
 audit_log(entity_type, entity_id), audit_log(actor_id), audit_log(occurred_at)
-```
-
-### Table constraints
-```sql
--- incidents
-CONSTRAINT ck_incidents_closed_has_reason CHECK ((status = 'CLOSED') = (closure_reason IS NOT NULL)),
-CONSTRAINT ck_incidents_open_unassigned CHECK ((status <> 'OPEN') OR (assignee_id IS NULL)),
-CONSTRAINT ck_incidents_working_has_assignee CHECK (status NOT IN ('IN_PROGRESS', 'RESOLVED') OR assignee_id IS NOT NULL)
 ```
 
 ### Rules enforced in the service layer:
