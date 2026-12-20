@@ -3,7 +3,7 @@
 A REST API for reporting and triaging security incidents.
 Spring Boot, PostgreSQL, JWT auth with roles (reporter, analyst, admin).
 
-**Status:** M1, project skeleton (see docs/roadmap.md)
+**Status:** M2 is in progress
 
 ## Prerequisites
 - Java 25
@@ -16,11 +16,11 @@ Spring Boot, PostgreSQL, JWT auth with roles (reporter, analyst, admin).
 4. check: `curl localhost:8080/actuator/health`
 
 ## Tests
-`./mvnw verify` (currently needs the database running)
+`./mvnw verify` (Docker must be running)
 
 ## Documentation
 - Requirements: docs/requirements.md
 - Design: docs/design/ (data-model, API contract, decisions)
 
-# License
+## License
 MIT
