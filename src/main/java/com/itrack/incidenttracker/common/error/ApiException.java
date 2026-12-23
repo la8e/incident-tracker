@@ -4,7 +4,7 @@ public class ApiException extends RuntimeException {
     private final ErrorCode errorCode;
 
     public ApiException(ErrorCode errorCode) {
-        this.errorCode = errorCode;
+        this(errorCode, errorCode.getDetail());
     }
 
     public ApiException(ErrorCode errorCode, String detail) {
