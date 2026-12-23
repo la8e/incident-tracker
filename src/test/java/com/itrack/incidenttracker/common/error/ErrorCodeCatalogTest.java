@@ -1,13 +1,12 @@
-package com.itrack.incidenttracker;
+package com.itrack.incidenttracker.common.error;
 
-import com.itrack.incidenttracker.common.error.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class ErrorCodeCatalogTest {
+class ErrorCodeCatalogTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
             VALIDATION_FAILED         | 400 | Validation failed
