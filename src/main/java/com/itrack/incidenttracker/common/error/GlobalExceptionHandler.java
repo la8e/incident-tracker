@@ -2,6 +2,8 @@ package com.itrack.incidenttracker.common.error;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
@@ -21,6 +23,8 @@ import java.util.List;
 @RestControllerAdvice
 class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(ApiException.class)
     ResponseEntity<Object> handleApiException(ApiException ex, WebRequest req) {
         return responseFor(ex.getErrorCode(), ex.getMessage(), req);
@@ -36,6 +40,14 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             problem.setProperty("errors", fieldViolations(invalid));
         }
         return super.handleExceptionInternal(ex, problem, headers, code.getHttpStatus(), req);
+    }
+
+    // TODO: this can bite when it's time to impl security :>
+    @ExceptionHandler(Exception.class)
+    ResponseEntity<Object> handleUnexpected(Exception ex, WebRequest req) {
+        log.error("Unhandled exception on {}", req.getDescription(false), ex);
+        ErrorCode code = ErrorCode.INTERNAL_ERROR;
+        return responseFor(code, code.getDetail(), req);
     }
 
     record FieldViolationDto (String field, String message) {}
