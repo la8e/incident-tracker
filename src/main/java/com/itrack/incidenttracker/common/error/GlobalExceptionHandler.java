@@ -1,6 +1,5 @@
 package com.itrack.incidenttracker.common.error;
 
-import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -17,8 +16,11 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<Object> handleApiException(ApiException ex, WebRequest req) {
-        ProblemDetail problem = problemFor(ex.getErrorCode(), ex.getMessage(), req);
-        return ResponseEntity.status(ex.getErrorCode().getHttpStatus().value()).body(problem);
+        return responseFor(ex.getErrorCode(), ex.getMessage(), req);
+    }
+
+    private ResponseEntity<Object> responseFor(ErrorCode code, String detail, WebRequest req) {
+        return ResponseEntity.status(code.getHttpStatus()).body(problemFor(code, detail, req));
     }
 
     private ProblemDetail problemFor(ErrorCode code, String detail, WebRequest req) {
