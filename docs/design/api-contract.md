@@ -56,7 +56,7 @@
 #### JSON format (RFC 9457: Problem Details)
 
 - added extensions:
-    - **errors[]**: appears only on `VALIDATION_FAILED`.
+    - **errors[]**: A field may appear more than once, once per violation.
     - **timestamp**: ISO 8601.
     - **code**: machine-readable error codes.
 - errors returned as: `Content-Type: application/problem+json`
