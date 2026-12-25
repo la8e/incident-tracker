@@ -2,6 +2,7 @@ package com.itrack.incidenttracker.common.error;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -34,7 +35,7 @@ class GlobalExceptionHandlerTest {
 
         @GetMapping("/test/api-error-detail")
         void apiErrorDetail() {
-            throw new ApiException(ErrorCode.INVALID_TRANSITION,  "Transition from OPEN to RESOLVED is not allowed");
+            throw new ApiException(ErrorCode.INVALID_TRANSITION, "Transition from OPEN to RESOLVED is not allowed");
         }
 
         @GetMapping("/test/leak")
@@ -45,7 +46,7 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/test/get-only")
         void getOnly() {}
 
-        record Payload(@NotBlank String title) {}
+        record Payload(@NotBlank @Size(min = 3) String title) {}
         @PostMapping("/test/validate")
         void validate(@Valid @RequestBody Payload payload) {}
     }
@@ -80,7 +81,7 @@ class GlobalExceptionHandlerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"title\": \"\"}"));
         assertProblem(res, ErrorCode.VALIDATION_FAILED, path);
-        res.andExpect(jsonPath("$.errors[?(@.field == 'title')]").exists());
+        res.andExpect(jsonPath("$.errors[?(@.field == 'title')]", hasSize(2)));
     }
 
     @Test
