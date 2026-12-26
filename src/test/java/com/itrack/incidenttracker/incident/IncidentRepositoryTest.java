@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class IncidentRepositoryTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired EntityManager em;
-    IncidentRepository repo;
+    @Autowired IncidentRepository repo;
 
     private Long insertUser(String email, String role) {
         return jdbc.queryForObject("""
