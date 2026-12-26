@@ -49,7 +49,7 @@ class IncidentRepositoryTest {
 
     @Test
     void timestampsAreFilledOnInsert() {
-        long reporterId = insertUser("u2@test.com", "ANALYST");
+        long reporterId = insertUser("u2@test.com", "REPORTER");
         Incident incident = repo.saveAndFlush(Incident.report("title", "desc",
                 Severity.INFO, reporterId));
         em.clear();
