@@ -1,5 +1,8 @@
 package com.itrack.incidenttracker;
 
+import com.itrack.incidenttracker.incident.ClosureReason;
+import com.itrack.incidenttracker.incident.IncidentStatus;
+import com.itrack.incidenttracker.incident.Severity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -35,7 +38,7 @@ class SchemaConstraintsTest {
                 role);
     }
 
-    private long insertIncident(long reporterId, Severity severity) {
+    private Long insertIncident(long reporterId, Severity severity) {
         return jdbc.queryForObject("""
                         INSERT INTO incidents(title, description, severity, reporter_id)
                         VALUES ('a', 'b', ?, ?) RETURNING id""",
