@@ -9,28 +9,20 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import static com.itrack.incidenttracker.support.TestUser.insertUser;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import(TestcontainersConfiguration.class)
 class IncidentRepositoryTest {
-    @Autowired JdbcTemplate jdbc;
     @Autowired EntityManager em;
+    @Autowired JdbcTemplate jdbc;
     @Autowired IncidentRepository repo;
-
-    private Long insertUser(String email, String role) {
-        return jdbc.queryForObject("""
-                        INSERT INTO users (name, email, password_hash, role)
-                        VALUES ('a', ?, 'b', ?) RETURNING id""",
-                Long.class,
-                email,
-                role);
-    }
 
     @Test
     void reportedIncidentIsRetrievedFromTheDB() {
-        long reporterId = insertUser("u1@test.com", "REPORTER");
+        long reporterId = insertUser(jdbc, "REPORTER");
         Incident incident = repo.saveAndFlush(Incident.report("title", "desc",
                 Severity.INFO, reporterId));
         em.clear();
@@ -49,7 +41,7 @@ class IncidentRepositoryTest {
 
     @Test
     void timestampsAreFilledOnInsert() {
-        long reporterId = insertUser("u2@test.com", "REPORTER");
+        long reporterId = insertUser(jdbc, "REPORTER");
         Incident incident = repo.saveAndFlush(Incident.report("title", "desc",
                 Severity.INFO, reporterId));
         em.clear();

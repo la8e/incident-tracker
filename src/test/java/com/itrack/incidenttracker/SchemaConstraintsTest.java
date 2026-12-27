@@ -14,8 +14,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.UUID;
-
+import static com.itrack.incidenttracker.support.TestUser.insertUser;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
@@ -24,19 +23,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class SchemaConstraintsTest {
     @Autowired
     JdbcTemplate jdbc;
-
-    private Long insertUser(String role) {
-        return insertUser(UUID.randomUUID() + "@test.com", role);
-    }
-
-    private Long insertUser(String email, String role) {
-        return jdbc.queryForObject("""
-                        INSERT INTO users(name, email, password_hash, role)
-                        VALUES ('a', ?, 'b', ?) RETURNING id""",
-                Long.class,
-                email,
-                role);
-    }
 
     private Long insertIncident(long reporterId, Severity severity) {
         return jdbc.queryForObject("""
@@ -56,43 +42,43 @@ class SchemaConstraintsTest {
     // incidents
     @Test
     void unknownStatusIsRejected() {
-        long id = insertIncident(insertUser("REPORTER"), Severity.INFO);
+        long id = insertIncident(insertUser(jdbc, "REPORTER"), Severity.INFO);
         assertRejectedBy("ck_incidents_status",
                 "UPDATE incidents SET status='DONE' WHERE id=?", id);
     }
 
     @Test
     void unknownSeverityIsRejected() {
-        long id = insertIncident(insertUser("REPORTER"), Severity.INFO);
+        long id = insertIncident(insertUser(jdbc, "REPORTER"), Severity.INFO);
         assertRejectedBy("ck_incidents_severity",
                 "UPDATE incidents SET severity='NA' WHERE id=?", id);
     }
 
     @Test
     void unknownClosureReasonIsRejected() {
-        long incidentId = insertIncident(insertUser("REPORTER"), Severity.INFO);
+        long incidentId = insertIncident(insertUser(jdbc, "REPORTER"), Severity.INFO);
         assertRejectedBy("ck_incidents_closure_reason",
                 "UPDATE incidents SET status='CLOSED', closure_reason='NVM' WHERE id=?", incidentId);
     }
 
     @Test
     void closedWithoutReasonIsRejected() {
-        long incidentId = insertIncident(insertUser("ADMIN"), Severity.INFO);
+        long incidentId = insertIncident(insertUser(jdbc, "ADMIN"), Severity.INFO);
         assertRejectedBy("ck_incidents_closed_has_reason",
                 "UPDATE incidents SET status='CLOSED' WHERE id=?", incidentId);
     }
 
     @Test
     void openWithAssigneeIsRejected() {
-        long incidentId = insertIncident(insertUser("REPORTER"), Severity.INFO);
-        long assigneeId = insertUser("ANALYST");
+        long incidentId = insertIncident(insertUser(jdbc, "REPORTER"), Severity.INFO);
+        long assigneeId = insertUser(jdbc, "ANALYST");
         assertRejectedBy("ck_incidents_open_unassigned",
                 "UPDATE incidents SET assignee_id=? WHERE id=?", assigneeId, incidentId);
     }
 
     @Test
     void inProgressWithoutAssigneeIsRejected() {
-        long reporter = insertUser("REPORTER");
+        long reporter = insertUser(jdbc, "REPORTER");
         assertRejectedBy("ck_incidents_working_has_assignee",
                 """
                         INSERT INTO incidents(title, description, severity, reporter_id, status)
@@ -103,15 +89,15 @@ class SchemaConstraintsTest {
 
     @Test
     void resolvedWithoutAssigneeIsRejected() {
-        long incidentId = insertIncident(insertUser("REPORTER"), Severity.INFO);
+        long incidentId = insertIncident(insertUser(jdbc, "REPORTER"), Severity.INFO);
         assertRejectedBy("ck_incidents_working_has_assignee",
                 "UPDATE incidents SET status='RESOLVED' WHERE id=?", incidentId);
     }
 
     @Test
     void withdrawnWithAssigneeIsRejected() {
-        long incidentId = insertIncident(insertUser("REPORTER"), Severity.INFO);
-        long assigneeId = insertUser("ANALYST");
+        long incidentId = insertIncident(insertUser(jdbc, "REPORTER"), Severity.INFO);
+        long assigneeId = insertUser(jdbc, "ANALYST");
         assertRejectedBy("ck_incidents_withdrawn_unassigned",
                 "UPDATE incidents SET assignee_id=?, status='CLOSED', closure_reason='WITHDRAWN' WHERE id=?",
                 assigneeId,
@@ -120,7 +106,7 @@ class SchemaConstraintsTest {
 
     @Test
     void titleLongerThan200IsRejected() {
-        long userId = insertUser("REPORTER");
+        long userId = insertUser(jdbc, "REPORTER");
         assertRejectedBy("too long",
                 "INSERT INTO incidents (title, description, reporter_id, severity) VALUES (?, 'a', ?, 'INFO')",
                 "t".repeat(201), userId);
@@ -128,7 +114,7 @@ class SchemaConstraintsTest {
 
     @Test
     void descriptionLongerThan5000IsRejected() {
-        long userId = insertUser("REPORTER");
+        long userId = insertUser(jdbc, "REPORTER");
         assertRejectedBy("too long",
                 "INSERT INTO incidents (title, description, severity, reporter_id) VALUES ('b', ?, 'LOW', ?)",
                 "z".repeat(5001),
@@ -139,14 +125,14 @@ class SchemaConstraintsTest {
 
     @Test
     void unknownRoleIsRejected() {
-        long id = insertUser("ANALYST");
+        long id = insertUser(jdbc, "ANALYST");
         assertRejectedBy("ck_users_role",
                 "UPDATE users SET role='OWNER' WHERE id=?", id);
     }
 
     @Test
     void duplicateEmailIsRejected() {
-        insertUser("x@test.com", "ADMIN");
+        insertUser(jdbc, "x@test.com", "ADMIN");
         assertRejectedBy("users_email_key", """
                 INSERT INTO users (name, email, password_hash, role)
                 VALUES ('a', ?, 'b', 'ADMIN')""", "x@test.com");
@@ -154,7 +140,7 @@ class SchemaConstraintsTest {
 
     @Test
     void deletingUserWithIncidentsIsRejected() {
-        long reporterId = insertUser("REPORTER");
+        long reporterId = insertUser(jdbc, "REPORTER");
         insertIncident(reporterId, Severity.INFO);
         assertRejectedBy("incidents_reporter_id_fkey",
                 "DELETE FROM users WHERE id=?", reporterId);
@@ -178,7 +164,7 @@ class SchemaConstraintsTest {
 
     @Test
     void closedAsFromStatusIsRejected() {
-        long id = insertIncident(insertUser("ANALYST"), Severity.INFO);
+        long id = insertIncident(insertUser(jdbc, "ANALYST"), Severity.INFO);
         assertRejectedBy("ck_status_history_from_status", """
                     INSERT INTO status_history (incident_id, from_status, to_status)
                     VALUES (?, 'CLOSED', 'OPEN')
@@ -187,7 +173,7 @@ class SchemaConstraintsTest {
 
     @Test
     void invalidHistoryToStatusIsRejected() {
-        long id = insertIncident(insertUser("ANALYST"), Severity.INFO);
+        long id = insertIncident(insertUser(jdbc, "ANALYST"), Severity.INFO);
         assertRejectedBy("ck_status_history_to_status", """
                     INSERT INTO status_history (incident_id, from_status, to_status)
                     VALUES (?, 'OPEN', 'NA')
@@ -196,7 +182,7 @@ class SchemaConstraintsTest {
 
     @Test
     void nullToStatusIsRejected() {
-        long incidentId = insertIncident(insertUser("ADMIN"), Severity.INFO);
+        long incidentId = insertIncident(insertUser(jdbc, "ADMIN"), Severity.INFO);
         assertRejectedBy(
                 "null value in column \"to_status\" of relation \"status_history\" violates not-null constraint",
                 "INSERT INTO status_history (incident_id, to_status) VALUES (?, NULL)",
@@ -207,7 +193,7 @@ class SchemaConstraintsTest {
 
     @Test
     void nullNewValueIsRejected() {
-        long userId = insertUser("ADMIN");
+        long userId = insertUser(jdbc, "ADMIN");
         assertRejectedBy("null value in column \"new_value\" of relation \"audit_log\" violates not-null constraint", """
                         INSERT INTO audit_log (entity_type, entity_id, action, new_value)
                         VALUES ('USER', ?, 'USER_CREATED', NULL)""",
@@ -216,7 +202,7 @@ class SchemaConstraintsTest {
 
     @Test
     void unknownAuditActionIsRejected() {
-        long id = insertUser("ANALYST");
+        long id = insertUser(jdbc, "ANALYST");
         assertRejectedBy("ck_audit_log_action", """
                 INSERT INTO audit_log (action, entity_type, entity_id, new_value)
                 VALUES ('USER_DELETED', 'USER', ?, '{}'::jsonb)""", id);
@@ -224,7 +210,7 @@ class SchemaConstraintsTest {
 
     @Test
     void unknownAuditLogEntityTypeIsRejected() {
-        long id = insertUser("ANALYST");
+        long id = insertUser(jdbc, "ANALYST");
         assertRejectedBy("ck_audit_log_entity_type", """
                 INSERT INTO audit_log (action, entity_type, entity_id, new_value)
                 VALUES ('USER_CREATED', 'ACTOR', ?, '{}'::jsonb)""", id);
@@ -242,7 +228,7 @@ class SchemaConstraintsTest {
     // incidents
     @Test
     void titleExactly200IsAccepted() {
-        long reporterId = insertUser("REPORTER");
+        long reporterId = insertUser(jdbc, "REPORTER");
         long incidentId = insertIncident(reporterId, Severity.INFO);
         jdbc.update("UPDATE incidents SET title=? WHERE id=?",
                 "t".repeat(200), incidentId);
@@ -252,7 +238,7 @@ class SchemaConstraintsTest {
 
     @Test
     void descriptionExactly5000IsAccepted() {
-        long reporterId = insertUser("REPORTER");
+        long reporterId = insertUser(jdbc, "REPORTER");
         long incidentId = insertIncident(reporterId, Severity.INFO);
         jdbc.update("UPDATE incidents SET description=? WHERE id=?",
                 "z".repeat(5000), incidentId);
@@ -262,7 +248,7 @@ class SchemaConstraintsTest {
 
     @Test
     void defaultIncidentStatusIsAccepted() {
-        long incidentId = insertIncident(insertUser("REPORTER"), Severity.INFO);
+        long incidentId = insertIncident(insertUser(jdbc, "REPORTER"), Severity.INFO);
         String status = jdbc.queryForObject("SELECT status FROM incidents WHERE id=?",
                 String.class,
                 incidentId);
@@ -271,7 +257,7 @@ class SchemaConstraintsTest {
 
     @Test
     void openIncidentClosedWithoutAssigneeIsAccepted() {
-        long id = insertIncident(insertUser("REPORTER"), Severity.INFO);
+        long id = insertIncident(insertUser(jdbc, "REPORTER"), Severity.INFO);
         jdbc.update("UPDATE incidents SET status='CLOSED', closure_reason='WITHDRAWN' WHERE id=?", id);
         String status = jdbc.queryForObject("SELECT status FROM incidents WHERE id=?", String.class, id);
         assertEquals("CLOSED", status);
@@ -280,13 +266,13 @@ class SchemaConstraintsTest {
     @ParameterizedTest
     @EnumSource(Severity.class)
     void everySeverityIsAccepted(Severity severity) {
-        insertIncident(insertUser("REPORTER"), severity);
+        insertIncident(insertUser(jdbc, "REPORTER"), severity);
     }
 
     @Test
     void resolvedWithAssigneeIsAccepted() {
-        long id = insertIncident(insertUser("REPORTER"), Severity.INFO);
-        long assigneeId = insertUser("ADMIN");
+        long id = insertIncident(insertUser(jdbc, "REPORTER"), Severity.INFO);
+        long assigneeId = insertUser(jdbc, "ADMIN");
         jdbc.update("UPDATE incidents SET assignee_id=?, status='RESOLVED' WHERE id=?", assigneeId, id);
         String newStatus = jdbc.queryForObject("SELECT status FROM incidents WHERE id=?", String.class, id);
         assertEquals("RESOLVED", newStatus);
@@ -294,8 +280,8 @@ class SchemaConstraintsTest {
 
     @Test
     void assignmentRevokedIsAccepted() {
-        long id = insertIncident(insertUser("REPORTER"), Severity.INFO);
-        long assigneeId = insertUser("ADMIN");
+        long id = insertIncident(insertUser(jdbc, "REPORTER"), Severity.INFO);
+        long assigneeId = insertUser(jdbc, "ADMIN");
         jdbc.update("UPDATE incidents SET assignee_id=?, status='IN_PROGRESS' WHERE id=?", assigneeId, id);
         jdbc.update("UPDATE incidents SET status='OPEN', assignee_id=null WHERE id=?", id);
         String newStatus = jdbc.queryForObject("SELECT status FROM incidents WHERE id=?", String.class, id);
@@ -304,8 +290,8 @@ class SchemaConstraintsTest {
 
     @Test
     void assigneeRemainsAfterClosedIsAccepted() {
-        long id = insertIncident(insertUser("REPORTER"), Severity.INFO);
-        long assigneeId = insertUser("ADMIN");
+        long id = insertIncident(insertUser(jdbc, "REPORTER"), Severity.INFO);
+        long assigneeId = insertUser(jdbc, "ADMIN");
         jdbc.update("UPDATE incidents SET assignee_id=?, status='IN_PROGRESS' WHERE id=?", assigneeId, id);
         jdbc.update("UPDATE incidents SET status='CLOSED', closure_reason='FIXED' WHERE id=?", id);
         Long returnedId = jdbc.queryForObject("SELECT assignee_id FROM incidents WHERE id=?", Long.class, id);
@@ -316,8 +302,8 @@ class SchemaConstraintsTest {
     @ParameterizedTest
     @EnumSource(value = ClosureReason.class, mode = EnumSource.Mode.EXCLUDE, names = "WITHDRAWN")
     void everyClosureReasonIsAccepted(ClosureReason testReason) {
-        long id = insertIncident(insertUser("REPORTER"), Severity.INFO);
-        long assignee = insertUser("ANALYST");
+        long id = insertIncident(insertUser(jdbc, "REPORTER"), Severity.INFO);
+        long assignee = insertUser(jdbc, "ANALYST");
         jdbc.update("UPDATE incidents SET assignee_id=?, status='CLOSED', closure_reason=? WHERE id=?",
                 assignee, testReason.name(), id);
         assertEquals(testReason,
@@ -327,7 +313,7 @@ class SchemaConstraintsTest {
     // users
     @Test
     void nameExactly60IsAccepted() {
-        long id = insertUser("ADMIN");
+        long id = insertUser(jdbc, "ADMIN");
         jdbc.update("UPDATE users SET name=? WHERE id=?",
                 "y".repeat(60), id);
         assertEquals(60, jdbc.queryForObject(
@@ -336,7 +322,7 @@ class SchemaConstraintsTest {
 
     @Test
     void emailExactly254IsAccepted() {
-        long id = insertUser("ADMIN");
+        long id = insertUser(jdbc, "ADMIN");
         jdbc.update("UPDATE users SET email=? WHERE id=?",
                 "q".repeat(254), id);
         assertEquals(254, jdbc.queryForObject(
@@ -346,12 +332,12 @@ class SchemaConstraintsTest {
     @ParameterizedTest
     @ValueSource(strings = {"REPORTER", "ANALYST", "ADMIN"})
     void everyUserRoleIsAccepted(String role) {
-        insertUser(role);
+        insertUser(jdbc, role);
     }
 
     @Test
     void newUserIsActive() {
-        long userId = insertUser("REPORTER");
+        long userId = insertUser(jdbc, "REPORTER");
         Boolean isActive = jdbc.queryForObject("SELECT active FROM users WHERE id=?",
                 Boolean.class,
                 userId);
@@ -362,7 +348,7 @@ class SchemaConstraintsTest {
     @ParameterizedTest
     @EnumSource(value = IncidentStatus.class, mode = EnumSource.Mode.EXCLUDE, names = "CLOSED")
     void everyAllowedFromStatusIsAccepted(IncidentStatus from) {
-        long id = insertIncident(insertUser("ANALYST"), Severity.INFO);
+        long id = insertIncident(insertUser(jdbc, "ANALYST"), Severity.INFO);
         jdbc.update("""
                 INSERT INTO status_history (incident_id, from_status, to_status) VALUES (?, ?, 'CLOSED')""", id, from.name());
         assertEquals(1, jdbc.queryForObject(
@@ -373,7 +359,7 @@ class SchemaConstraintsTest {
     @ParameterizedTest
     @EnumSource(IncidentStatus.class)
     void everyAllowedToStatusIsAccepted(IncidentStatus to) {
-        long id = insertIncident(insertUser("ANALYST"), Severity.INFO);
+        long id = insertIncident(insertUser(jdbc, "ANALYST"), Severity.INFO);
         jdbc.update("""
                 INSERT INTO status_history (incident_id, to_status) VALUES (?, ?)""", id, to.name());
         assertEquals(1, jdbc.queryForObject(
@@ -387,7 +373,7 @@ class SchemaConstraintsTest {
             "SEVERITY_CHANGED", "STATUS_CHANGED", "ASSIGNEE_CHANGED",
             "COMMENT_ADDED", "USER_CREATED", "USER_DEACTIVATED", "ROLE_CHANGED"})
     void everyAuditLogActionIsAccepted(String action) {
-        long id = insertUser("ANALYST");
+        long id = insertUser(jdbc, "ANALYST");
         jdbc.update("""
                         INSERT INTO audit_log (action, entity_type, entity_id, new_value)
                         VALUES (?, 'USER', ?, '{}'::jsonb)""",
