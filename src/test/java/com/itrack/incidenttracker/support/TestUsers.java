@@ -4,9 +4,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.UUID;
 
-public class TestUser {
+public final class TestUsers {
 
-    public static Long insertUser(JdbcTemplate jdbc, String role) {
+    private TestUsers() {}
+
+    public static long insertUser(JdbcTemplate jdbc, String role) {
         return insertUser(jdbc, UUID.randomUUID() + "@test.com", role);
     }
 
