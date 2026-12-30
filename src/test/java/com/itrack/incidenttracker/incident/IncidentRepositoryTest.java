@@ -9,7 +9,7 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import static com.itrack.incidenttracker.support.TestUser.insertUser;
+import static com.itrack.incidenttracker.support.TestUsers.insertUser;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest

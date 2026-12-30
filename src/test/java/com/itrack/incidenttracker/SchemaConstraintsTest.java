@@ -14,7 +14,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
-import static com.itrack.incidenttracker.support.TestUser.insertUser;
+import static com.itrack.incidenttracker.support.TestUsers.insertUser;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
