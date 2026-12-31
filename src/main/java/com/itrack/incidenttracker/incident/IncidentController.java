@@ -14,7 +14,7 @@ import java.net.URI;
 @RequestMapping("/api/v1/incidents")
 public class IncidentController {
 
-    private static final long STUB_USER_ID = 1L; // // TODO: replaced in M3
+    private static final long STUB_USER_ID = 1L; // TODO(M3): replace with authenticated user
     private final IncidentService service;
 
     public IncidentController(IncidentService service) {
