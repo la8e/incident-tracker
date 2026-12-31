@@ -87,7 +87,7 @@ class IncidentControllerTest {
         when(service.create(anyLong(), any(CreateIncidentRequest.class))).thenReturn(createdIncident(8L));
 
         postIncident("""
-                {"title": "title", "description": "desc", "severity": URGENT}
+                {"title": "title", "description": "desc", "severity": "URGENT"}
                 """)
                 .andExpect(status().is(ErrorCode.MALFORMED_REQUEST.getHttpStatus().value()))
                 .andExpect(jsonPath("$.code").value(ErrorCode.MALFORMED_REQUEST.name()));
