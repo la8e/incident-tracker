@@ -29,29 +29,29 @@
 
 #### Catalog
 
-| status | code                        | when                                 | detail                                                       |
-|--------|-----------------------------|--------------------------------------|--------------------------------------------------------------|
-| 400    | `VALIDATION_FAILED`         | Invalid body, params, or enum value  | `Validation failed` + `errors[]`                             |
-| 400    | `MALFORMED_REQUEST`         | Unparseable JSON                     | `Malformed request body`                                     |
-| 401    | `AUTHENTICATION_REQUIRED`   | Missing, invalid, or expired token   | `Authentication required`                                    |
-| 401    | `INVALID_CREDENTIALS`       | Bad login (incl. deactivated user)   | `Invalid email or password`                                  |
-| 403    | `ACCESS_DENIED`             | Role can't call this endpoint        | `Access denied`                                              |
-| 404    | `INCIDENT_NOT_FOUND`        | Missing or not yours                 | `Incident not found`                                         |
-| 404    | `USER_NOT_FOUND`            | Missing user                         | `User not found`                                             |
-| 404    | `ENDPOINT_NOT_FOUND`        | Unknown path                         | `Endpoint not found`                                         |
-| 405    | `METHOD_NOT_ALLOWED`        | Wrong HTTP method                    | `Action not supported`                                       |
-| 409    | `INVALID_TRANSITION`        | Lifecycle violation                  | `Transition from X to Y is not allowed`                      |
-| 409    | `EMAIL_ALREADY_EXISTS`      | Duplicate email                      | `A user with this email already exists`                      |
-| 409    | `INCIDENT_NOT_EDITABLE`     | Edit on a non-OPEN incident          | `Only OPEN incidents can be edited`                          |
-| 409    | `INCIDENT_CLOSED`           | Change to a CLOSED incident          | `Closed incidents cannot be modified`                        |
-| 409    | `INCIDENT_ALREADY_ASSIGNED` | Self-assign on assigned incident     | `Incident is already assigned`                               |
-| 409    | `ASSIGNEE_NOT_ELIGIBLE`     | Target isn't an active analyst       | `Assignee is not an active analyst`                          |
-| 409    | `USER_ALREADY_INACTIVE`     | Deactivating an inactive user        | `User is already inactive`                                   |
-| 409    | `SELF_DEACTIVATION`         | Admin deactivates themselves         | `You cannot deactivate your own account`                     |
-| 409    | `LAST_ADMIN`                | Demoting the last active admin       | `Cannot remove the last active admin`                        |
-| 409    | `COMMENTS_NOT_ALLOWED`      | Reporter comments before IN_PROGRESS | `Comments are not allowed until the incident is IN_PROGRESS` |
-| 415    | `UNSUPPORTED_MEDIA_TYPE`    | Wrong content type                   | `Unsupported content format`                                 |
-| 500    | `INTERNAL_ERROR`            | Internal server error                | `Unexpected error occurred`                                  |
+| status | code                        | when                                                            | detail                                                       |
+|--------|-----------------------------|-----------------------------------------------------------------|--------------------------------------------------------------|
+| 400    | `VALIDATION_FAILED`         | Invalid field values (blank, too long, out of range) or params  | `Validation failed` + `errors[]`                             |
+| 400    | `MALFORMED_REQUEST`         | Unparseable JSON, or a value incompatible with the field's type | `Malformed request body`                                     |
+| 401    | `AUTHENTICATION_REQUIRED`   | Missing, invalid, or expired token                              | `Authentication required`                                    |
+| 401    | `INVALID_CREDENTIALS`       | Bad login (incl. deactivated user)                              | `Invalid email or password`                                  |
+| 403    | `ACCESS_DENIED`             | Role can't call this endpoint                                   | `Access denied`                                              |
+| 404    | `INCIDENT_NOT_FOUND`        | Missing or not yours                                            | `Incident not found`                                         |
+| 404    | `USER_NOT_FOUND`            | Missing user                                                    | `User not found`                                             |
+| 404    | `ENDPOINT_NOT_FOUND`        | Unknown path                                                    | `Endpoint not found`                                         |
+| 405    | `METHOD_NOT_ALLOWED`        | Wrong HTTP method                                               | `Action not supported`                                       |
+| 409    | `INVALID_TRANSITION`        | Lifecycle violation                                             | `Transition from X to Y is not allowed`                      |
+| 409    | `EMAIL_ALREADY_EXISTS`      | Duplicate email                                                 | `A user with this email already exists`                      |
+| 409    | `INCIDENT_NOT_EDITABLE`     | Edit on a non-OPEN incident                                     | `Only OPEN incidents can be edited`                          |
+| 409    | `INCIDENT_CLOSED`           | Change to a CLOSED incident                                     | `Closed incidents cannot be modified`                        |
+| 409    | `INCIDENT_ALREADY_ASSIGNED` | Self-assign on assigned incident                                | `Incident is already assigned`                               |
+| 409    | `ASSIGNEE_NOT_ELIGIBLE`     | Target isn't an active analyst                                  | `Assignee is not an active analyst`                          |
+| 409    | `USER_ALREADY_INACTIVE`     | Deactivating an inactive user                                   | `User is already inactive`                                   |
+| 409    | `SELF_DEACTIVATION`         | Admin deactivates themselves                                    | `You cannot deactivate your own account`                     |
+| 409    | `LAST_ADMIN`                | Demoting the last active admin                                  | `Cannot remove the last active admin`                        |
+| 409    | `COMMENTS_NOT_ALLOWED`      | Reporter comments before IN_PROGRESS                            | `Comments are not allowed until the incident is IN_PROGRESS` |
+| 415    | `UNSUPPORTED_MEDIA_TYPE`    | Wrong content type                                              | `Unsupported content format`                                 |
+| 500    | `INTERNAL_ERROR`            | Internal server error                                           | `Unexpected error occurred`                                  |
 
 #### JSON format (RFC 9457: Problem Details)
 
