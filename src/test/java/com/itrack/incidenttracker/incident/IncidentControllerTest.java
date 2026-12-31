@@ -70,8 +70,6 @@ class IncidentControllerTest {
 
     @Test
     void blankTitleIsRejected() throws Exception {
-        when(service.create(anyLong(), any(CreateIncidentRequest.class))).thenReturn(createdIncident(8L));
-
         postIncident("""
                 {"title": "", "description": "desc", "severity": "LOW"}
                 """)
@@ -84,8 +82,6 @@ class IncidentControllerTest {
 
     @Test
     void unknownSeverityIsMalformed() throws Exception {
-        when(service.create(anyLong(), any(CreateIncidentRequest.class))).thenReturn(createdIncident(8L));
-
         postIncident("""
                 {"title": "title", "description": "desc", "severity": "URGENT"}
                 """)
